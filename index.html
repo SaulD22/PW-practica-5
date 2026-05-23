@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Propuesta IA — Gemini</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f7f6f3;
+      color: #1c1c1a;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1rem 4rem;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* ── Encabezado ── */
+    header {
+      margin-bottom: 2.5rem;
+    }
+
+    .label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: #888;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: #1c1c1a;
+    }
+
+    /* ── Campos ── */
+    .field {
+      margin-bottom: 1.4rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #444;
+      margin-bottom: 0.4rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      color: #1c1c1a;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 300;
+      padding: 0.65rem 0.85rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder { color: #bbb; }
+
+    input:focus, textarea:focus {
+      border-color: #1c1c1a;
+      box-shadow: 0 0 0 3px rgba(28,28,26,0.08);
+    }
+
+    input.err, textarea.err {
+      border-color: #d04b3a;
+      box-shadow: 0 0 0 3px rgba(208,75,58,0.08);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.6;
+    }
+
+    .err-msg {
+      font-size: 0.72rem;
+      color: #d04b3a;
+      margin-top: 0.3rem;
+      min-height: 1em;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* ── Botón ── */
+    .btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: #1c1c1a;
+      color: #f7f6f3;
+      border: none;
+      border-radius: 6px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover:not(:disabled) { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .spinner {
+      width: 14px; height: 14px;
+      border: 1.5px solid rgba(247,246,243,0.35);
+      border-top-color: #f7f6f3;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .btn.loading .spinner { display: block; }
+    .btn.loading .btn-label { opacity: 0.7; }
+
+    /* ── Respuesta de Gemini ── */
+    .response {
+      display: none;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid #e0ddd7;
+    }
+
+    .response.show { display: block; }
+
+    .res-who {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: #888;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .res-who span {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+    }
+
+    .response.success .res-who span { background: #3a8a5c; }
+    .response.error   .res-who span { background: #d04b3a; }
+
+    .res-text {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #333;
+      white-space: pre-wrap;
+    }
+
+    .response.error .res-text { color: #d04b3a; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 520px) {
+      body { padding: 2rem 1.25rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="label">Build with AI · Práctica 2</p>
+    <h1>Propuesta de proyecto IA</h1>
+  </header>
+
+  <form id="form" novalidate>
+
+    <div class="field">
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" placeholder="Tu nombre" autocomplete="given-name"/>
+      <p class="err-msg" id="e-nombre"></p>
+    </div>
+
+    <div class="field">
+      <label for="apellidos">Apellidos</label>
+      <input type="text" id="apellidos" placeholder="Tus apellidos" autocomplete="family-name"/>
+      <p class="err-msg" id="e-apellidos"></p>
+    </div>
+
+    <div class="field">
+      <label for="propuesta">Propuesta</label>
+      <textarea id="propuesta" placeholder="Describe tu idea: qué problema resuelve, cómo usarías IA y cuál sería su impacto..."></textarea>
+      <p class="err-msg" id="e-propuesta"></p>
+    </div>
+
+    <button type="submit" class="btn" id="btn">
+      <div class="spinner"></div>
+      <span class="btn-label">Analizar con Gemini</span>
+    </button>
+
+  </form>
+
+  <!-- Respuesta -->
+  <div class="response" id="response">
+    <p class="res-who"><span></span><span id="res-author">Gemini</span></p>
+    <p class="res-text" id="res-text"></p>
+  </div>
+
+</div>
+
+<script>
+  function validate() {
+    let ok = true;
+
+    [['nombre','e-nombre','Campo requerido.'],
+     ['apellidos','e-apellidos','Campo requerido.']
+    ].forEach(([id, eid, msg]) => {
+      const el = document.getElementById(id);
+      const em = document.getElementById(eid);
+      if (!el.value.trim()) { em.textContent = msg; el.classList.add('err'); ok = false; }
+      else                  { em.textContent = '';  el.classList.remove('err'); }
+    });
+
+    const prop  = document.getElementById('propuesta');
+    const eProp = document.getElementById('e-propuesta');
+    if (!prop.value.trim()) {
+      eProp.textContent = 'Escribe tu propuesta.';
+      prop.classList.add('err'); ok = false;
+    } else { eProp.textContent = ''; prop.classList.remove('err'); }
+
+    return ok;
+  }
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const btn = document.getElementById('btn');
+    const res = document.getElementById('response');
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+    res.className = 'response';
+
+    const nombre    = document.getElementById('nombre').value.trim();
+    const apellidos = document.getElementById('apellidos').value.trim();
+    const propuesta = document.getElementById('propuesta').value.trim();
+
+    try {
+      const r = await fetch('/api/submit', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ nombre, apellidos, propuesta }),
+      });
+
+      const data = await r.json();
+
+      res.classList.add('show', r.ok ? 'success' : 'error');
+      document.getElementById('res-author').textContent = r.ok
+        ? `     Gemini`
+        : 'Error';
+      document.getElementById('res-text').textContent = r.ok
+        ? data.geminiResponse
+        : data.message;
+
+    } catch {
+      res.classList.add('show', 'error');
+      document.getElementById('res-author').textContent = 'Error de conexión';
+      document.getElementById('res-text').textContent   = 'No se pudo conectar con el servidor.';
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
